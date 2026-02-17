@@ -11,30 +11,13 @@ import { PreflightPanel } from "./components/PreflightPanel";
 import { TerminalPane } from "./components/TerminalPane";
 import { AgentList } from "./components/AgentList";
 import { CreateAgentForm } from "./components/CreateAgentForm";
-import { applyEventToAgents } from "./state";
+import { applyEventToAgents, mergeUiSessionState, resolvePreferredAgentId } from "./state";
 
 function paneTarget(agent: Agent | undefined): string | undefined {
   if (!agent?.paneRef) {
     return undefined;
   }
   return `${agent.paneRef.session}:${agent.paneRef.window}.${agent.paneRef.pane}`;
-}
-
-function mergeSessionState(
-  current: UiSessionState,
-  workspace: Workspace | undefined,
-  selectedAgentId: string | undefined
-): UiSessionState {
-  if (!workspace) {
-    return current;
-  }
-  return {
-    lastWorkspaceId: workspace.id,
-    selectedAgentByWorkspace: {
-      ...current.selectedAgentByWorkspace,
-      [workspace.id]: selectedAgentId
-    }
-  };
 }
 
 export function App(): JSX.Element {
@@ -51,12 +34,11 @@ export function App(): JSX.Element {
     const snapshot = await window.beam.listAgents(workspaceId);
     setAgents(snapshot);
 
-    if (preferredAgentId && snapshot.some((agent) => agent.id === preferredAgentId)) {
-      setSelectedAgentId(preferredAgentId);
-      return;
-    }
-
-    setSelectedAgentId(snapshot[0]?.id);
+    const resolved =
+      preferredAgentId && snapshot.some((agent) => agent.id === preferredAgentId)
+        ? preferredAgentId
+        : resolvePreferredAgentId(uiSessionState, workspaceId, snapshot);
+    setSelectedAgentId(resolved);
   };
 
   const openWorkspaceByPath = async (repoPath: string, preferredAgentId?: string): Promise<void> => {
@@ -140,7 +122,7 @@ export function App(): JSX.Element {
       return;
     }
     setUiSessionState((current) => {
-      const next = mergeSessionState(current, workspace, selectedAgentId);
+      const next = mergeUiSessionState(current, workspace, selectedAgentId);
       void window.beam.setUiSessionState(next);
       return next;
     });

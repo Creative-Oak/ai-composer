@@ -1,4 +1,4 @@
-import type { Agent, OrchestratorEvent, ProviderId } from "../shared/contracts";
+import type { Agent, OrchestratorEvent, ProviderId, UiSessionState, Workspace } from "../shared/contracts";
 
 export interface CreateAgentFormState {
   providerId: ProviderId;
@@ -53,4 +53,33 @@ export function applyEventToAgents(agents: Agent[], event: OrchestratorEvent): A
   }
 
   return agents;
+}
+
+export function mergeUiSessionState(
+  current: UiSessionState,
+  workspace: Workspace | undefined,
+  selectedAgentId: string | undefined
+): UiSessionState {
+  if (!workspace) {
+    return current;
+  }
+  return {
+    lastWorkspaceId: workspace.id,
+    selectedAgentByWorkspace: {
+      ...current.selectedAgentByWorkspace,
+      [workspace.id]: selectedAgentId
+    }
+  };
+}
+
+export function resolvePreferredAgentId(
+  sessionState: UiSessionState,
+  workspaceId: string,
+  agents: Agent[]
+): string | undefined {
+  const preferred = sessionState.selectedAgentByWorkspace[workspaceId];
+  if (preferred && agents.some((agent) => agent.id === preferred)) {
+    return preferred;
+  }
+  return agents[0]?.id;
 }

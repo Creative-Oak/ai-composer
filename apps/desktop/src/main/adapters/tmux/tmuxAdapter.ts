@@ -49,7 +49,7 @@ function escapeSingleQuotes(value: string): string {
   return value.replace(/'/g, "'\\''");
 }
 
-function chunkString(value: string, chunkSize: number): string[] {
+export function chunkString(value: string, chunkSize: number): string[] {
   if (value.length <= chunkSize) {
     return [value];
   }
@@ -77,6 +77,10 @@ const rawTokenMap: Record<string, string> = {
   "\u0013": "C-s",
   "\u0004": "C-d"
 };
+
+export function mapRawToken(input: string): string | undefined {
+  return rawTokenMap[input];
+}
 
 export class TmuxAdapter implements TmuxClient {
   async ensureSession(sessionName: string, cwd: string): Promise<void> {
@@ -225,7 +229,7 @@ export class TmuxAdapter implements TmuxClient {
   }
 
   private async sendRaw(targetPane: string, data: string): Promise<void> {
-    const mapped = rawTokenMap[data];
+    const mapped = mapRawToken(data);
     if (mapped) {
       const result = await execTmux(["send-keys", "-t", targetPane, mapped]);
       if (!result.ok) {

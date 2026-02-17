@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyEventToAgents } from "../../src/renderer/state";
-import type { Agent } from "../../src/shared/contracts";
+import { applyEventToAgents, mergeUiSessionState, resolvePreferredAgentId } from "../../src/renderer/state";
+import type { Agent, UiSessionState, Workspace } from "../../src/shared/contracts";
 
 function agent(): Agent {
   return {
@@ -64,5 +64,29 @@ describe("renderer agent state reducer", () => {
     });
 
     expect(updated).toEqual(initial);
+  });
+
+  it("merges ui session state for workspace and selected agent", () => {
+    const state: UiSessionState = { selectedAgentByWorkspace: {} };
+    const workspace: Workspace = {
+      id: "w1",
+      name: "repo",
+      repoPath: "/tmp/repo",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    const merged = mergeUiSessionState(state, workspace, "a1");
+    expect(merged.lastWorkspaceId).toBe("w1");
+    expect(merged.selectedAgentByWorkspace.w1).toBe("a1");
+  });
+
+  it("falls back to first agent when preferred selection is invalid", () => {
+    const state: UiSessionState = {
+      lastWorkspaceId: "w1",
+      selectedAgentByWorkspace: { w1: "missing" }
+    };
+    const agents = [agent(), { ...agent(), id: "a2", name: "agent-2" }];
+    expect(resolvePreferredAgentId(state, "w1", agents)).toBe("a1");
   });
 });
