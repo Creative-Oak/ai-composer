@@ -1,0 +1,8 @@
+node_modules
+dist
+out
+coverage
+.DS_Store
+*.log
+apps/desktop/.vite
+apps/desktop/test-artifacts

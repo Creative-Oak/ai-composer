@@ -1,0 +1,170 @@
+:root {
+  color-scheme: light;
+  --bg: #f2f4f8;
+  --panel: #ffffff;
+  --text: #1b1f24;
+  --muted: #5a6573;
+  --accent: #1363df;
+  --ok: #127a3f;
+  --missing: #b42318;
+  --border: #d6dee8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at 0% 0%, #edf4ff 0%, var(--bg) 60%);
+}
+
+.app {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.controls .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+input {
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: 8px;
+}
+
+select {
+  min-width: 140px;
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+button {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.create-agent-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agent-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.agent-table th,
+.agent-table td {
+  text-align: left;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.agent-table tbody tr {
+  cursor: pointer;
+}
+
+.agent-table tbody tr.selected {
+  background: #eff5ff;
+}
+
+.actions {
+  margin-top: 10px;
+}
+
+.dependency-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dependency-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+  align-items: center;
+}
+
+.dependency-list li.ok strong {
+  color: var(--ok);
+}
+
+.dependency-list li.missing strong {
+  color: var(--missing);
+}
+
+.terminal-panel {
+  min-height: 340px;
+}
+
+.terminal-pane {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 260px;
+  background: #0e1012;
+}
+
+.logs ul {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.logs code {
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .app {
+    padding: 12px;
+  }
+}

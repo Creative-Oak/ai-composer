@@ -1,0 +1,54 @@
+name: release-macos
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Package zip
+        run: |
+          cd ../..
+          ditto -c -k --sequesterRsrc --keepParent "apps/desktop/dist" "AI-Composer-${GITHUB_REF_NAME#v}-mac.zip"
+
+      - name: SHA256
+        run: |
+          cd ../..
+          shasum -a 256 "AI-Composer-${GITHUB_REF_NAME#v}-mac.zip" > "AI-Composer-${GITHUB_REF_NAME#v}-mac.zip.sha256"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-composer-macos
+          path: |
+            AI-Composer-*.zip
+            AI-Composer-*.zip.sha256
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            AI-Composer-*.zip
+            AI-Composer-*.zip.sha256
